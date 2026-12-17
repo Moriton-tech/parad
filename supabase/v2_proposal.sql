@@ -12,6 +12,7 @@
 --   6. Гүү тавих: гүү бэлэн байх огноо/газар, үржил хийх газар/огноо, хариуцагч.
 --   7. Хураамж, шимтгэлийн тохиргоо: зарагч 200,000₮, азарга 1,000,000₮, шимтгэл 10%, гүү бүрээс 500,000₮.
 -- =====================================================================
+begin;
 
 -- ---------- 1. Тасалбар: төрөл, пайз, хар жагсаалт ----------
 alter table public.parade_settings add column if not exists viewer_price int not null default 0 check (viewer_price >= 0);
@@ -290,6 +291,8 @@ language sql stable as $$
            case when p_all then h.sold_paddle end as sold_paddle,
            case when p_all then h.sold_order end as sold_order,
            case when p_all then h.sold_at end as sold_at,
+           case when p_all then h.created_at end as created_at,
+           case when p_all then h.updated_at end as updated_at,
            h.sold_price,
            coalesce((select sum(b.mares) from public.stud_bookings b
                       where b.horse_id = h.id and b.status in ('confirmed','done')), 0)::int as confirmed_mares,
@@ -443,4 +446,5 @@ begin
   end loop;
 end $$;
 
+commit;
 notify pgrst, 'reload schema';
